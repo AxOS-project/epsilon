@@ -5,7 +5,7 @@ pkgdesc="AxOS pacman wrapper and AUR helper"
 arch=('x86_64')
 license=('GPL')
 makedepends=('cargo' 'rust' 'clang' 'lld')
-depends=('timeshift', 'git' 'debugedit' 'fakeroot')
+depends=('timeshift' 'git' 'debugedit' 'fakeroot')
 # sha256sums=('SKIP')
 
 build() {
