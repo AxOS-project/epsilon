@@ -1,11 +1,11 @@
 pkgname=epsilon
 pkgver=1.6
-pkgrel=1
+pkgrel=2
 pkgdesc="AxOS pacman wrapper and AUR helper"
 arch=('x86_64')
 license=('GPL')
 makedepends=('cargo' 'rust' 'clang' 'lld')
-depends=('timeshift')
+depends=('timeshift', 'git', 'debugedit', 'fakeroot')
 # sha256sums=('SKIP')
 
 build() {
