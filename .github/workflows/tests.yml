@@ -1,12 +1,13 @@
-name: Tests
+name: Tests & Coverage
 
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened]
 
 jobs:
-  test:
+  test-and-sonar:
     runs-on: ubuntu-latest
     container:
       image: archlinux:latest
@@ -16,14 +17,22 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Install build dependencies
+      - name: Install build & coverage dependencies
         run: |
-          pacman -Syu --noconfirm --needed base-devel rust git pkgconf openssl
+          pacman -Syu --noconfirm --needed base-devel rust cargo-llvm-cov git pkgconf openssl
 
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src
 
-      - name: Run tests
-        run: cargo test --all-features --workspace
+      - name: Run tests & generate LCOV coverage
+        run: cargo llvm-cov --all-features --workspace --lcov --output-path lcov.info
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
