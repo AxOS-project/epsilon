@@ -1,13 +1,15 @@
-name: Tests & Coverage
+name: Build
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
     types: [opened, synchronize, reopened]
 
 jobs:
-  test-and-sonar:
+  sonarqube:
+    name: SonarQube
     runs-on: ubuntu-latest
     container:
       image: archlinux:latest
@@ -16,7 +18,7 @@ jobs:
         working-directory: src
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           fetch-depth: 0
 
@@ -28,11 +30,17 @@ jobs:
         with:
           workspaces: src
 
-      - name: Run tests & generate LCOV coverage
+      - name: Run tests & generate coverage
         run: cargo llvm-cov --all-features --workspace --lcov --output-path lcov.info
+
+      - name: Cache SonarQube packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
