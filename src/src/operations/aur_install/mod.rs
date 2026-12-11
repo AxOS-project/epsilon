@@ -14,7 +14,10 @@ mod aur_download;
 mod aur_fetch;
 mod aur_package_install;
 mod aur_review;
+#[cfg(not(test))]
 mod common;
+#[cfg(test)]
+pub mod common;
 mod make_dependency_removal;
 mod repo_dependency_installation;
 

@@ -65,7 +65,7 @@ pub fn init_logger(verbosity: Verbosity) {
     let subscriber = Registry::default()
         .with(ErrorLayer::default())
         .with(ame_layer);
-    tracing::subscriber::set_global_default(subscriber).unwrap();
+    let _ = tracing::subscriber::set_global_default(subscriber);
 }
 
 /// Returns the global logger instance
