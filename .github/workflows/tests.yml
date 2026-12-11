@@ -24,7 +24,7 @@ jobs:
 
       - name: Install build & coverage dependencies
         run: |
-          pacman -Syu --noconfirm --needed base-devel rust cargo-llvm-cov llvm git pkgconf openssl sudo
+          pacman -Syu --noconfirm --needed base-devel rust cargo-llvm-cov llvm git pkgconf openssl sudo unzip
           useradd -m -G wheel ciuser
           echo "ciuser ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/ciuser
 
