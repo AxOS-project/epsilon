@@ -8,12 +8,22 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    defaults:
+      run:
+        working-directory: src
+
     steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed base-devel rust git pkgconf openssl
+
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@stable
-
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src
 
       - name: Run tests
-        run: cargo test --all-features --workspace --manifest-path src/Cargo.toml
+        run: cargo test --all-features --workspace
