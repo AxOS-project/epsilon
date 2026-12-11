@@ -1,0 +1,16 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  ci:
+    uses: AxOS-project/workflow-templates/.github/workflows/rust-sonar.yml@main
+    with:
+      working-directory: 'src'
+      extra-packages: ''
+    secrets: inherit
