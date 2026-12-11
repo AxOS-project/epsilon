@@ -4,7 +4,21 @@ use serde::{Deserialize, Serialize};
 use crate::error::AppResult;
 
 pub const URL: &str = "https://aur.archlinux.org/";
+#[allow(dead_code)]
 pub const RPC_BASE_URL: &str = "https://aur.archlinux.org/rpc/v5";
+
+#[cfg(not(test))]
+fn base_url() -> String {
+    URL.trim_end_matches('/').to_string()
+}
+
+#[cfg(test)]
+fn base_url() -> String {
+    std::env::var("EPSILON_TEST_AUR_URL")
+        .unwrap_or_else(|_| URL.trim_end_matches('/').to_string())
+        .trim_end_matches('/')
+        .to_string()
+}
 
 fn get_client() -> reqwest::Client {
     reqwest::Client::builder()
@@ -357,20 +371,21 @@ where
         return Ok(Vec::new());
     }
 
+    let base = base_url();
     if pkgs.len() == 1 {
-        let mut url = reqwest::Url::parse(URL).unwrap();
+        let mut url = reqwest::Url::parse(&base).unwrap();
         url.path_segments_mut().unwrap().extend(&["rpc", "v5", "info", &pkgs[0]]);
         let response = get_client().get(url).send().await?;
         parse_response::<PackageInfo>(response).await
     } else if pkgs.len() <= 200 {
-        let url = format!("{RPC_BASE_URL}/info");
+        let url = format!("{base}/rpc/v5/info");
         let params: Vec<(&str, &str)> = pkgs.iter().map(|p| ("arg[]", p.as_str())).collect();
         let response = get_client().post(url).form(&params).send().await?;
         parse_response::<PackageInfo>(response).await
     } else {
         let mut all_results = Vec::new();
         for chunk in pkgs.chunks(200) {
-            let url = format!("{RPC_BASE_URL}/info");
+            let url = format!("{base}/rpc/v5/info");
             let params: Vec<(&str, &str)> = chunk.iter().map(|p| ("arg[]", p.as_str())).collect();
             let response = get_client().post(url).form(&params).send().await?;
             let mut results = parse_response::<PackageInfo>(response).await?;
@@ -397,7 +412,7 @@ pub async fn search_by<S: AsRef<str>>(
         return Ok(Vec::new());
     }
 
-    let mut url = reqwest::Url::parse(URL).unwrap();
+    let mut url = reqwest::Url::parse(&base_url()).unwrap();
     url.path_segments_mut().unwrap().extend(&["rpc", "v5", "search", term]);
     url.query_pairs_mut().append_pair("by", field.as_str());
 
@@ -414,7 +429,7 @@ pub async fn suggest<S: AsRef<str>>(query: S) -> Result<Vec<String>, RPCError> {
         return Ok(Vec::new());
     }
 
-    let mut url = reqwest::Url::parse(URL).unwrap();
+    let mut url = reqwest::Url::parse(&base_url()).unwrap();
     url.path_segments_mut().unwrap().extend(&["rpc", "v5", "suggest", term]);
 
     let response = get_client().get(url).send().await?.error_for_status()?;
@@ -430,7 +445,7 @@ pub async fn suggest_pkgbase<S: AsRef<str>>(query: S) -> Result<Vec<String>, RPC
         return Ok(Vec::new());
     }
 
-    let mut url = reqwest::Url::parse(URL).unwrap();
+    let mut url = reqwest::Url::parse(&base_url()).unwrap();
     url.path_segments_mut().unwrap().extend(&["rpc", "v5", "suggest-pkgbase", term]);
 
     let response = get_client().get(url).send().await?.error_for_status()?;

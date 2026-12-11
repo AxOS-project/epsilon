@@ -3,7 +3,10 @@ mod multi_select;
 mod paging;
 mod prompt;
 mod select;
+#[cfg(not(test))]
 mod theme;
+#[cfg(test)]
+pub mod theme;
 
 pub use multi_select::AmeMultiSelect;
 pub use paging::page_string;

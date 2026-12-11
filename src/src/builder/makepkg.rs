@@ -11,9 +11,7 @@ pub struct MakePkgBuilder {
     directory: PathBuf,
     clean: bool,
     no_deps: bool,
-    install: bool,
     no_build: bool,
-    no_confirm: bool,
     as_deps: bool,
     skip_pgp: bool,
     needed: bool,
@@ -106,14 +104,8 @@ impl MakePkgBuilder {
         if self.no_deps {
             command = command.arg("-d")
         }
-        if self.install {
-            command = command.arg("-c");
-        }
         if self.no_build {
             command = command.arg("-o");
-        }
-        if self.no_confirm {
-            command = command.arg("--noconfirm")
         }
         if self.as_deps {
             command = command.arg("--asdeps")

@@ -42,6 +42,10 @@ async fn main() {
     }
 
     let args: Args = Args::parse();
+    run_cli(args).await;
+}
+
+async fn run_cli(args: Args) {
     init_logger(usize::from(args.verbose).into());
 
     let noconfirm = args.no_confirm;
@@ -192,7 +196,7 @@ async fn cmd_search(args: InstallArgs, options: Options) {
         let list: Vec<String> = results.iter().map(|x| x.to_print_string()).collect();
         get_logger().print_list(&list, "\n", 0);
 
-        if list.join("\n").lines().count() > crossterm::terminal::size().unwrap().1 as usize {
+        if list.join("\n").lines().count() > crossterm::terminal::size().unwrap_or((80, 24)).1 as usize {
             page_string(list.join("\n")).silent_unwrap(AppExitCode::Other);
         }
     }
@@ -341,3 +345,6 @@ fn cmd_gencomp(args: &GenCompArgs) {
         );
     }
 }
+
+#[cfg(test)]
+mod test;

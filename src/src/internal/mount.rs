@@ -1,5 +1,27 @@
-use nix::mount::{mount, umount2, MntFlags, MsFlags};
+use nix::mount::{MntFlags, MsFlags};
+#[cfg(not(test))]
+use nix::mount::{mount, umount2};
 use std::path::{Path, PathBuf};
+
+#[cfg(test)]
+fn mount(
+    _source: Option<&str>,
+    target: &Path,
+    _fstype: Option<&str>,
+    _flags: MsFlags,
+    _data: Option<&str>,
+) -> nix::Result<()> {
+    if target.to_string_lossy().contains("fail_mount") {
+        Err(nix::errno::Errno::EPERM)
+    } else {
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+fn umount2(_target: &Path, _flags: MntFlags) -> nix::Result<()> {
+    Ok(())
+}
 
 pub struct ChrootMounts {
     mounts: Vec<PathBuf>,
