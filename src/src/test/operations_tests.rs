@@ -291,15 +291,21 @@ async fn test_operations_aur_install_full_pipeline() {
     )
     .unwrap();
     let archive_path = cache.join("test-aur-pkg-1.0.0-1-x86_64.pkg.tar.zst");
-    let tar_status = std::process::Command::new("tar")
-        .arg("--zstd")
-        .arg("-cf")
-        .arg(&archive_path)
-        .arg("-C")
-        .arg(&pkg_stage)
-        .arg(".PKGINFO")
-        .status()
-        .unwrap();
+    let archive_for_tar = archive_path.clone();
+    let pkg_stage_for_tar = pkg_stage.clone();
+    let tar_status = tokio::task::spawn_blocking(move || {
+        std::process::Command::new("tar")
+            .arg("--zstd")
+            .arg("-cf")
+            .arg(archive_for_tar)
+            .arg("-C")
+            .arg(pkg_stage_for_tar)
+            .arg(".PKGINFO")
+            .status()
+    })
+    .await
+    .unwrap()
+    .unwrap();
     assert!(tar_status.success());
 
     let dep_stage = unique_temp_dir("dep_stage");
@@ -309,15 +315,21 @@ async fn test_operations_aur_install_full_pipeline() {
     )
     .unwrap();
     let dep_archive = cache.join("aur-dep-1.0.0-1-x86_64.pkg.tar.zst");
-    let dep_tar = std::process::Command::new("tar")
-        .arg("--zstd")
-        .arg("-cf")
-        .arg(&dep_archive)
-        .arg("-C")
-        .arg(&dep_stage)
-        .arg(".PKGINFO")
-        .status()
-        .unwrap();
+    let dep_archive_for_tar = dep_archive.clone();
+    let dep_stage_for_tar = dep_stage.clone();
+    let dep_tar = tokio::task::spawn_blocking(move || {
+        std::process::Command::new("tar")
+            .arg("--zstd")
+            .arg("-cf")
+            .arg(dep_archive_for_tar)
+            .arg("-C")
+            .arg(dep_stage_for_tar)
+            .arg(".PKGINFO")
+            .status()
+    })
+    .await
+    .unwrap()
+    .unwrap();
     assert!(dep_tar.success());
 
     let missing_debug_archive = cache.join("test-aur-pkg-debug-1.0.0-1-x86_64.pkg.tar.zst");
